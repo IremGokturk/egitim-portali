@@ -1,0 +1,215 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Admin Users";
+}
+@* user table page *@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>Yönetim Paneli</title>
+
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link
+        href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+        rel="stylesheet">
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet">
+    <style>
+        .sidebar .nav-item .nav-link,
+        .sidebar .nav-item .nav-link span,
+        .sidebar .nav-item .nav-link i {
+            color: #fff !important;
+            font-weight: 700;
+        }
+    </style>
+
+</head>
+
+<body id="page-top">
+
+    <div id="wrapper">
+
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="/Admin/Index">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="sidebar-brand-text mx-3">Yönetim</div>
+            </a>
+
+            <hr class="sidebar-divider my-0">
+
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/Index">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Panel</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+
+            <div class="sidebar-heading">
+                Yönet
+            </div>
+
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/Courses">
+                    <i class="fas fa-fw fa-book"></i>
+                    <span>Kurslar</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/Announcements">
+                    <i class="fas fa-fw fa-bullhorn"></i>
+                    <span>Duyurular</span></a>
+            </li>
+
+            <li class="nav-item active">
+                <a class="nav-link" href="/Admin/Users">
+                    <i class="fas fa-fw fa-users"></i>
+                    <span>Kullanıcılar</span></a>
+            </li>
+
+            <hr class="sidebar-divider d-none d-md-block">
+
+        </ul>
+
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <div id="content">
+
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item d-flex align-items-center">
+                            <a class="btn btn-danger btn-sm" href="/Home/Logout">
+                                <i class="fas fa-sign-out-alt fa-sm mr-1"></i>
+                                Çıkış
+                            </a>
+                        </li>
+                    </ul>
+
+                </nav>
+
+                <div class="container-fluid">
+
+                    <h1 class="h3 mb-4 text-gray-800">Kullanıcılar</h1>
+
+                    @if (TempData["ok"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["ok"]
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    }
+                    @if (TempData["bad"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["bad"]
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    }
+
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Kayıtlı Hesaplar</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>Ad</th>
+                                            <th>E-posta</th>
+                                            <th>Rol</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (AppUser item in ViewBag.userList)
+                                        {
+                                            <tr>
+                                                <td>@item.Name</td>
+                                                <td>@item.Email</td>
+                                                <td>
+                                                    @if (item.Role == "admin")
+                                                    {
+                                                        <span class="badge badge-danger">Yönetici</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge badge-primary">Kullanıcı</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (item.Role != "admin")
+                                                    {
+                                                        <button type="button" class="btn btn-danger btn-sm open-delete" data-toggle="modal" data-target="#deleteModal" data-id="@item.Id" data-label="@item.Name">Sil</button>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Sil</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <p id="deleteText"></p>
+                </div>
+                <div class="modal-footer">
+                    <form method="post" action="/Admin/DeleteUser">
+                        <input type="hidden" name="Id" id="deleteId" />
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Vazgeç</button>
+                        <button type="submit" class="btn btn-danger">Sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/vendor/jquery/jquery.min.js"></script>
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/js/sb-admin-2.min.js"></script>
+    <script>
+        $(document).on("click", ".open-delete", function () {
+            $("#deleteId").val($(this).attr("data-id"));
+            $("#deleteText").text($(this).attr("data-label") + " silinecek. Onaylıyor musun?");
+        });
+    </script>
+
+</body>
+
+</html>

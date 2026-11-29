@@ -1,0 +1,26 @@
+@model Course
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <div class="card shadow col-md-6 mx-auto">
+            <div class="card-body">
+                <h4 class="mb-3">@Model.Name</h4>
+                <p>Bu kurs silinecek. Onaylıyor musun?</p>
+                <form method="post" action="/Admin/DeleteCourse">
+                    <input type="hidden" name="Id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger">Sil</button>
+                    <a href="/Admin/Courses" class="btn btn-primary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

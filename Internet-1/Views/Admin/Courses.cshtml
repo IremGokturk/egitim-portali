@@ -1,0 +1,320 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Admin Courses";
+}
+@* same admin page, only the table changed *@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>Yönetim Paneli</title>
+
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link
+        href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+        rel="stylesheet">
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet">
+    <style>
+        .sidebar .nav-item .nav-link,
+        .sidebar .nav-item .nav-link span,
+        .sidebar .nav-item .nav-link i {
+            color: #fff !important;
+            font-weight: 700;
+        }
+    </style>
+
+</head>
+
+<body id="page-top">
+
+    <div id="wrapper">
+
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="/Admin/Index">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="sidebar-brand-text mx-3">Yönetim</div>
+            </a>
+
+            <hr class="sidebar-divider my-0">
+
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/Index">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Panel</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+
+            <div class="sidebar-heading">
+                Yönet
+            </div>
+
+            <li class="nav-item active">
+                <a class="nav-link" href="/Admin/Courses">
+                    <i class="fas fa-fw fa-book"></i>
+                    <span>Kurslar</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/Announcements">
+                    <i class="fas fa-fw fa-bullhorn"></i>
+                    <span>Duyurular</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/Users">
+                    <i class="fas fa-fw fa-users"></i>
+                    <span>Kullanıcılar</span></a>
+            </li>
+
+            <hr class="sidebar-divider d-none d-md-block">
+
+        </ul>
+
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <div id="content">
+
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item">
+                            <span class="nav-link text-gray-600">
+                                <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                @Context.Session.GetString("name")
+                            </span>
+                        </li>
+                        <li class="nav-item d-flex align-items-center">
+                            <a class="btn btn-danger btn-sm" href="/Home/Logout">
+                                <i class="fas fa-sign-out-alt fa-sm mr-1"></i>
+                                Çıkış
+                            </a>
+                        </li>
+                    </ul>
+
+                </nav>
+
+                <div class="container-fluid">
+
+                    <h1 class="h3 mb-4 text-gray-800">Kursları Yönet</h1>
+
+                    @if (TempData["ok"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["ok"]
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    }
+                    @if (TempData["bad"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["bad"]
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    }
+
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Yeni Kurs Ekle</h6>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="/Admin/AddCourse">
+                                <div class="form-group row">
+                                    <div class="col-sm-3 mb-2">
+                                        <input type="text" name="name" class="form-control" placeholder="Kurs adı">
+                                    </div>
+                                    <div class="col-sm-3 mb-2">
+                                        <input type="text" name="category" class="form-control" placeholder="Kategori">
+                                    </div>
+                                    <div class="col-sm-2 mb-2">
+                                        <select name="level" class="form-control">
+                                            <option value="">Seviye</option>
+                                            <option>Başlangıç</option>
+                                            <option>Orta</option>
+                                            <option>İleri</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-2 mb-2">
+                                        <input type="text" name="Duration" class="form-control" placeholder="Süre">
+                                    </div>
+                                    <div class="col-sm-2 mb-2">
+                                        <button type="submit" class="btn btn-primary btn-block">Ekle</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    @if (ViewBag.editCourse != null)
+                    {
+                        Course editCourse = ViewBag.editCourse;
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-warning">Kursu Düzenle</h6>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" action="/Admin/UpdateCourse">
+                                    <input type="hidden" name="id" value="@editCourse.Id">
+                                    <div class="form-group row">
+                                        <div class="col-sm-3 mb-2">
+                                            <input type="text" name="name" class="form-control" value="@editCourse.Name">
+                                        </div>
+                                        <div class="col-sm-3 mb-2">
+                                            <input type="text" name="category" class="form-control" value="@editCourse.Category">
+                                        </div>
+                                        <div class="col-sm-2 mb-2">
+                                            <select name="level" class="form-control">
+                                                <option value="">Seviye</option>
+                                                @if (editCourse.Level == "Başlangıç")
+                                                {
+                                                    <option selected>Başlangıç</option>
+                                                }
+                                                else
+                                                {
+                                                    <option>Başlangıç</option>
+                                                }
+                                                @if (editCourse.Level == "Orta")
+                                                {
+                                                    <option selected>Orta</option>
+                                                }
+                                                else
+                                                {
+                                                    <option>Orta</option>
+                                                }
+                                                @if (editCourse.Level == "İleri")
+                                                {
+                                                    <option selected>İleri</option>
+                                                }
+                                                else
+                                                {
+                                                    <option>İleri</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-sm-2 mb-2">
+                                            <input type="text" name="Duration" class="form-control" value="@editCourse.Duration">
+                                        </div>
+                                        <div class="col-sm-2 mb-2">
+                                            <button type="submit" class="btn btn-warning btn-block">Kaydet</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Kurs Listesi</h6>
+                            <input type="text" id="courseSearch" class="form-control mt-2" placeholder="Search" />
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>Kurs Adı</th>
+                                            <th>Kategori</th>
+                                            <th>Seviye</th>
+                                            <th>Süre</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="courseRows">
+                                        @foreach (Course item in ViewBag.courseList)
+                                        {
+                                            <tr>
+                                                <td>@item.Name</td>
+                                                <td>@item.Category</td>
+                                                <td>@item.Level</td>
+                                                <td>@item.Duration</td>
+                                                <td>
+                                                    <a href="/Admin/Courses?edit=@item.Id" class="btn btn-warning btn-sm">Düzenle</a>
+                                                    <button type="button" class="btn btn-danger btn-sm open-delete" data-toggle="modal" data-target="#deleteModal" data-id="@item.Id" data-label="@item.Name">Sil</button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Sil</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <p id="deleteText"></p>
+                </div>
+                <div class="modal-footer">
+                    <form method="post" action="/Admin/DeleteCourse">
+                        <input type="hidden" name="Id" id="deleteId" />
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Vazgeç</button>
+                        <button type="submit" class="btn btn-danger">Sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/vendor/jquery/jquery.min.js"></script>
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/js/sb-admin-2.min.js"></script>
+    <script>
+        $("#courseSearch").on("input", function () {
+            $.getJSON("/Admin/SearchCourses", { text: $(this).val() }, function (rows) {
+                var html = "";
+                for (var i = 0; i < rows.length; i++) {
+                    var item = rows[i];
+                    html += "<tr>";
+                    html += "<td>" + item.name + "</td>";
+                    html += "<td>" + item.category + "</td>";
+                    html += "<td>" + item.level + "</td>";
+                    html += "<td>" + item.duration + "</td>";
+                    html += "<td><a class=\"btn btn-warning btn-sm\" href=\"/Admin/Courses?edit=" + item.id + "\">Düzenle</a> ";
+                    html += "<button type=\"button\" class=\"btn btn-danger btn-sm open-delete\" data-toggle=\"modal\" data-target=\"#deleteModal\" data-id=\"" + item.id + "\" data-label=\"" + item.name + "\">Sil</button></td>";
+                    html += "</tr>";
+                }
+                $("#courseRows").html(html);
+            });
+        });
+        $(document).on("click", ".open-delete", function () {
+            $("#deleteId").val($(this).attr("data-id"));
+            $("#deleteText").text($(this).attr("data-label") + " silinecek. Onaylıyor musun?");
+        });
+    </script>
+
+</body>
+
+</html>
