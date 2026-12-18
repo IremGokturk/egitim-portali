@@ -54,8 +54,9 @@
                                     }
 
                                     <form class="user" method="post" action="/Home/Login">
+                                        <input type="hidden" name="returnUrl" value="@ViewBag.returnUrl" />
                                         <div class="form-group">
-                                            <input type="email" class="form-control form-control-user"
+                                            <input type="text" class="form-control form-control-user"
                                                 name="email" id="exampleInputEmail"
                                                 placeholder="E-posta adresini yaz...">
                                         </div>

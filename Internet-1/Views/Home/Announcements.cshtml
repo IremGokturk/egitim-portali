@@ -60,18 +60,37 @@
                     </button>
 
                     <ul class="navbar-nav ml-auto">
-                        <li class="nav-item">
-                            <a class="btn btn-primary btn-sm" href="/Home/Login">
-                                <i class="fas fa-sign-in-alt fa-sm mr-1"></i>
-                                Giriş Yap
-                            </a>
-                        </li>
+                        @if (Context.Session.GetString("role") == "user")
+                        {
+                            <li class="nav-item mr-2">
+                                <a class="btn btn-info btn-sm" href="/User/Index">Panelim</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-danger btn-sm" href="/Home/Logout">Çıkış</a>
+                            </li>
+                        }
+                        else if (Context.Session.GetString("role") == "admin")
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-sm" href="/Admin/Index">Yönetim</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-sm" href="/Home/Login">
+                                    <i class="fas fa-sign-in-alt fa-sm mr-1"></i>
+                                    Giriş Yap
+                                </a>
+                            </li>
+                        }
                     </ul>
 
                 </nav>
                 <div class="container-fluid">
 
                     <h1 class="h3 mb-4 text-gray-800">Duyurular</h1>
+                    <div id="liveNews"></div>
                     @if (ViewBag.newsList == null || ViewBag.newsList.Count == 0)
 {
     <div class="alert alert-danger mb-3">Henüz duyuru eklenmedi.</div>
@@ -100,6 +119,15 @@
     <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
     <script src="~/js/sb-admin-2.min.js"></script>
+    <script src="~/js/signalr.min.js"></script>
+    <script>
+        var connection = new signalR.HubConnectionBuilder().withUrl("/portalHub").build();
+        connection.on("ReceiveAnnouncement", function (date, text) {
+            var html = "<div class=\"alert alert-success\">Yeni duyuru: " + date + " - " + text + "</div>";
+            $("#liveNews").prepend(html);
+        });
+        connection.start();
+    </script>
 
 </body>
 

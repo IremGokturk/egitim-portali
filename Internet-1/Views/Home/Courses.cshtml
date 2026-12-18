@@ -60,64 +60,95 @@
                     </button>
 
                     <ul class="navbar-nav ml-auto">
-                        <li class="nav-item">
-                            <a class="btn btn-primary btn-sm" href="/Home/Login">
-                                <i class="fas fa-sign-in-alt fa-sm mr-1"></i>
-                                Giriş Yap
-                            </a>
-                        </li>
+                        @if (Context.Session.GetString("role") == "user")
+                        {
+                            <li class="nav-item mr-2">
+                                <a class="btn btn-info btn-sm" href="/User/MyCourses">Kurslarım</a>
+                            </li>
+                            <li class="nav-item mr-2">
+                                <span class="mr-2">@Context.Session.GetString("name")</span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-danger btn-sm" href="/Home/Logout">Çıkış</a>
+                            </li>
+                        }
+                        else if (Context.Session.GetString("role") == "admin")
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-sm" href="/Admin/Index">Yönetim</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-sm" href="/Home/Login">
+                                    <i class="fas fa-sign-in-alt fa-sm mr-1"></i>
+                                    Giriş Yap
+                                </a>
+                            </li>
+                        }
                     </ul>
 
                 </nav>
                 <div class="container-fluid">
 
-                    <h1 class="h3 mb-4 text-gray-800">Kurslar</h1>
-                    <div class="card shadow mb-4">
-                        <div class="card-header py-3">
-                            <h6 class="m-0 font-weight-bold text-primary">Kurs Listesi</h6>
-                        </div>
-                        <div class="card-body">
-                        @if (ViewBag.courseList == null || ViewBag.courseList.Count == 0)
-{
-    <div class="alert alert-danger mb-3">Henüz kurs eklenmedi.</div>
-}
-                            <div class="table-responsive">
-                                <table class="table table-bordered" width="100%" cellspacing="0">
-                                    <thead>
-                                        <tr>
-                                            <th>Kurs Adı</th>
-                                            <th>Kategori</th>
-                                            <th>Seviye</th>
-                                            <th>Süre</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (Course item in ViewBag.courseList)
+                    <h1 class="h3 mb-2 text-gray-800">Kurs Kataloğu</h1>
+                    <p class="mb-4 text-gray-600">Kayıt olduğun kurslar yalnızca senin hesabında görünür. Her öğrenci kendi kurslarına ayrı ayrı kayıt olur.</p>
+                    @if (ViewBag.courseList == null || ViewBag.courseList.Count == 0)
+                    {
+                        <div class="alert alert-danger mb-3">Henüz kurs eklenmedi.</div>
+                    }
+                    <div class="row">
+                        @foreach (CourseListViewModel item in ViewBag.courseList)
+                        {
+                            string badge = "badge-secondary";
+                            if (item.Level == "Başlangıç")
+                            {
+                                badge = "badge-success";
+                            }
+                            if (item.Level == "Orta")
+                            {
+                                badge = "badge-warning";
+                            }
+                            if (item.Level == "İleri")
+                            {
+                                badge = "badge-danger";
+                            }
+                            <div class="col-xl-4 col-md-6 mb-4">
+                                <div class="card shadow h-100">
+                                    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                                        <h6 class="m-0 font-weight-bold text-primary">@item.Name</h6>
+                                        <span class="badge @badge">@item.Level</span>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="mb-1"><strong>Kategori:</strong> @item.Category</p>
+                                        <p class="mb-3"><strong>Süre:</strong> @item.Duration</p>
+                                        @if (Context.Session.GetString("role") == "user")
                                         {
-                                            string badge = "badge-secondary";
-                                            if (item.Level == "Başlangıç")
+                                            if (item.IsEnrolled)
                                             {
-                                                badge = "badge-success";
+                                                <span class="badge badge-success">Bu kursa kayıtlısın</span>
                                             }
-                                            if (item.Level == "Orta")
+                                            else
                                             {
-                                                badge = "badge-warning";
+                                                <form method="post" action="/Home/Enroll">
+                                                    <input type="hidden" name="courseId" value="@item.Id" />
+                                                    <button type="submit" class="btn btn-primary btn-block">Kursa Kayıt Ol</button>
+                                                </form>
                                             }
-                                            if (item.Level == "İleri")
-                                            {
-                                                badge = "badge-danger";
-                                            }
-                                            <tr>
-                                                <td>@item.Name</td>
-                                                <td>@item.Category</td>
-                                                <td><span class="badge @badge">@item.Level</span></td>
-                                                <td>@item.Duration</td>
-                                            </tr>
                                         }
-                                    </tbody>
-                                </table>
+                                        else if (Context.Session.GetString("role") == "admin")
+                                        {
+                                            <a href="/Admin/Enrollments" class="btn btn-outline-primary btn-block">Kayıtları Yönet</a>
+                                        }
+                                        else
+                                        {
+                                            <a href="/Home/Login" class="btn btn-outline-primary btn-block">Kayıt için giriş yap</a>
+                                        }
+                                    </div>
+                                </div>
                             </div>
-                        </div>
+                        }
                     </div>
 
                 </div>

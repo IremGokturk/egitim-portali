@@ -74,6 +74,53 @@ namespace Internet_1.Migrations
                 b.ToTable("Users");
             });
 
+            modelBuilder.Entity("Internet_1.Models.CourseEnrollment", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                b.Property<int>("CourseId")
+                    .HasColumnType("int");
+
+                b.Property<string>("EnrollDate")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CourseId");
+
+                b.HasIndex("UserId", "CourseId")
+                    .IsUnique();
+
+                b.ToTable("CourseEnrollments");
+            });
+
+            modelBuilder.Entity("Internet_1.Models.CourseEnrollment", b =>
+            {
+                b.HasOne("Internet_1.Models.Course", "Course")
+                    .WithMany()
+                    .HasForeignKey("CourseId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Internet_1.Models.AppUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Course");
+
+                b.Navigation("User");
+            });
+
             modelBuilder.Entity("Internet_1.Models.Course", b =>
             {
                 b.Property<int>("Id")

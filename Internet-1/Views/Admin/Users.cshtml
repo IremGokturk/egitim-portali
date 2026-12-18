@@ -76,6 +76,12 @@
                     <span>Kullanıcılar</span></a>
             </li>
 
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/Enrollments">
+                    <i class="fas fa-fw fa-clipboard-list"></i>
+                    <span>Kurs Kayıtları</span></a>
+            </li>
+
             <hr class="sidebar-divider d-none d-md-block">
 
         </ul>
@@ -136,11 +142,12 @@
                                             <th>Ad</th>
                                             <th>E-posta</th>
                                             <th>Rol</th>
+                                            <th>Kayıtlı Kurslar</th>
                                             <th></th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach (AppUser item in ViewBag.userList)
+                                        @foreach (UserListViewModel item in ViewBag.userList)
                                         {
                                             <tr>
                                                 <td>@item.Name</td>
@@ -156,6 +163,36 @@
                                                     }
                                                 </td>
                                                 <td>
+                                                    @if (item.Role == "admin")
+                                                    {
+                                                        <span class="text-muted">-</span>
+                                                    }
+                                                    else if (item.CourseNames == null || item.CourseNames == "")
+                                                    {
+                                                        <span class="badge badge-secondary">Kayıt yok</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        @item.CourseNames
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <form method="post" action="/Admin/ChangeRole" class="form-inline d-inline">
+                                                        <input type="hidden" name="id" value="@item.Id" />
+                                                        <select name="role" class="form-control form-control-sm mr-1">
+                                                            @if (item.Role == "admin")
+                                                            {
+                                                                <option value="admin" selected>Yönetici</option>
+                                                                <option value="user">Kullanıcı</option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="admin">Yönetici</option>
+                                                                <option value="user" selected>Kullanıcı</option>
+                                                            }
+                                                        </select>
+                                                        <button type="submit" class="btn btn-warning btn-sm">Rolü Kaydet</button>
+                                                    </form>
                                                     @if (item.Role != "admin")
                                                     {
                                                         <button type="button" class="btn btn-danger btn-sm open-delete" data-toggle="modal" data-target="#deleteModal" data-id="@item.Id" data-label="@item.Name">Sil</button>

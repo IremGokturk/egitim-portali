@@ -76,6 +76,12 @@
                     <span>Kullanıcılar</span></a>
             </li>
 
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/Enrollments">
+                    <i class="fas fa-fw fa-clipboard-list"></i>
+                    <span>Kurs Kayıtları</span></a>
+            </li>
+
             <hr class="sidebar-divider d-none d-md-block">
 
         </ul>
@@ -104,6 +110,7 @@
                 <div class="container-fluid">
 
                     <h1 class="h3 mb-4 text-gray-800">Duyuruları Yönet</h1>
+                    <div id="liveNews"></div>
 
                     @if (TempData["ok"] != null)
                     {
@@ -192,6 +199,15 @@
             $("#deleteId").val($(this).attr("data-id"));
             $("#deleteText").text($(this).attr("data-label") + " silinecek. Onaylıyor musun?");
         });
+    </script>
+    <script src="~/js/signalr.min.js"></script>
+    <script>
+        var connection = new signalR.HubConnectionBuilder().withUrl("/portalHub").build();
+        connection.on("ReceiveAnnouncement", function (date, text) {
+            var html = "<div class=\"alert alert-success\">Canlı duyuru: " + date + " - " + text + "</div>";
+            $("#liveNews").prepend(html);
+        });
+        connection.start();
     </script>
 
 </body>
