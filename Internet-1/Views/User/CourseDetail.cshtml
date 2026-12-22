@@ -1,0 +1,71 @@
+@{
+    Layout = null;
+    ViewBag.menu = "catalog";
+    CourseListViewModel course = ViewBag.course;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Kurs Detayı</title>
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet">
+    <style>
+        .sidebar .nav-item .nav-link,
+        .sidebar .nav-item .nav-link span,
+        .sidebar .nav-item .nav-link i {
+            color: #fff !important;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body id="page-top">
+    <div id="wrapper">
+        @await Html.PartialAsync("_StudentMenu")
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item d-flex align-items-center">
+                            <a class="btn btn-danger btn-sm" href="/Home/Logout">Çıkış</a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="container-fluid">
+                    <h1 class="h3 mb-4 text-gray-800">@course.Name</h1>
+                    <div class="card shadow mb-4">
+                        <div class="card-body">
+                            <p><strong>Kategori:</strong> @course.Category</p>
+                            <p><strong>Seviye:</strong> @course.Level</p>
+                            <p><strong>Süre:</strong> @course.Duration</p>
+                            <p>Bu kursta konu anlatımı, uygulama örnekleri ve dönem sonu değerlendirmesi yer alır. İlerlemen yalnızca senin hesabında tutulur.</p>
+                            @if (course.IsEnrolled)
+                            {
+                                <p><strong>İlerlemen:</strong> %@ViewBag.progress</p>
+                                <div class="progress mb-3">
+                                    <div class="progress-bar" style="width:@ViewBag.progress%"></div>
+                                </div>
+                                <a href="/User/Progress" class="btn btn-primary">İlerlememi Güncelle</a>
+                            }
+                            else
+                            {
+                                <form method="post" action="/User/Enroll">
+                                    <input type="hidden" name="courseId" value="@course.Id" />
+                                    <button type="submit" class="btn btn-primary">Bu Kursa Kayıt Ol</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                    <a href="/User/Catalog" class="btn btn-secondary">Kataloğa Dön</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/vendor/jquery/jquery.min.js"></script>
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/js/sb-admin-2.min.js"></script>
+</body>
+</html>

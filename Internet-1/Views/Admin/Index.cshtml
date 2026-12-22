@@ -119,6 +119,7 @@
                     <div class="d-sm-flex align-items-center justify-content-between mb-4">
                         <h1 class="h3 mb-0 text-gray-800">Yönetim Paneli</h1>
                     </div>
+                    <div id="liveNews"></div>
 
                     <div class="row">
 
@@ -238,6 +239,15 @@
     <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
     <script src="~/js/sb-admin-2.min.js"></script>
+    <script src="~/js/signalr.min.js"></script>
+    <script>
+        var connection = new signalR.HubConnectionBuilder().withUrl("/portalHub").build();
+        connection.on("ReceiveAnnouncement", function (date, text) {
+            var html = "<div class=\"alert alert-success\">Canlı duyuru: " + date + " - " + text + "</div>";
+            $("#liveNews").prepend(html);
+        });
+        connection.start();
+    </script>
 
 </body>
 

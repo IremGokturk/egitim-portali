@@ -13,8 +13,16 @@ BEGIN
         [Id] int IDENTITY(1,1) NOT NULL PRIMARY KEY,
         [UserId] int NOT NULL,
         [CourseId] int NOT NULL,
-        [EnrollDate] nvarchar(max) NOT NULL
+        [EnrollDate] nvarchar(max) NOT NULL,
+        [Progress] int NOT NULL DEFAULT 0
     );
+END
+");
+
+            db.Database.ExecuteSqlRaw(@"
+IF COL_LENGTH('dbo.CourseEnrollments', 'Progress') IS NULL
+BEGIN
+    ALTER TABLE [dbo].[CourseEnrollments] ADD [Progress] int NOT NULL CONSTRAINT DF_CourseEnrollments_Progress DEFAULT 0;
 END
 ");
 

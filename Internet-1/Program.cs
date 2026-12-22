@@ -33,7 +33,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Home/Login";
     options.LogoutPath = "/Home/Logout";
-    options.AccessDeniedPath = "/Home/Login";
+    options.AccessDeniedPath = "/Home/AccessDenied";
     options.ReturnUrlParameter = "returnUrl";
     options.Cookie.Name = "EducationPortal.Identity";
     options.Cookie.HttpOnly = true;
@@ -80,29 +80,59 @@ using (var scope = app.Services.CreateScope())
         db.SaveChanges();
     }
 
-    if (db.PortalUsers.FirstOrDefault(x => x.Email == "irem@gmail") == null)
+    var oldIremUser = db.PortalUsers.FirstOrDefault(x => x.Email == "irem@gmail");
+    var iremUser = db.PortalUsers.FirstOrDefault(x => x.Email == "irem@gmail.com");
+    if (oldIremUser != null && iremUser == null)
+    {
+        oldIremUser.Email = "irem@gmail.com";
+        db.SaveChanges();
+        iremUser = oldIremUser;
+    }
+
+    if (iremUser == null)
     {
         db.PortalUsers.Add(new AppUser
         {
-            Name = "Irem Gok",
-            Email = "irem@gmail",
+            Name = "İrem Göktürk",
+            Email = "irem@gmail.com",
             Password = "1234",
             Role = "user"
         });
+        db.SaveChanges();
+        iremUser = db.PortalUsers.FirstOrDefault(x => x.Email == "irem@gmail.com");
+    }
+
+    if (iremUser != null && iremUser.Name != "İrem Göktürk")
+    {
+        iremUser.Name = "İrem Göktürk";
         db.SaveChanges();
     }
 
-    if (db.PortalUsers.FirstOrDefault(x => x.Email == "ayse@mail.com") == null)
+    void AddStudentIfMissing(string name, string email)
     {
-        db.PortalUsers.Add(new AppUser
+        if (db.PortalUsers.FirstOrDefault(x => x.Email == email) == null)
         {
-            Name = "Ayşe Demir",
-            Email = "ayse@mail.com",
-            Password = "1234",
-            Role = "user"
-        });
-        db.SaveChanges();
+            db.PortalUsers.Add(new AppUser
+            {
+                Name = name,
+                Email = email,
+                Password = "1234",
+                Role = "user"
+            });
+            db.SaveChanges();
+        }
     }
+
+    AddStudentIfMissing("Ayşe Demir", "ayse@mail.com");
+    AddStudentIfMissing("Mehmet Kaya", "mehmet@mail.com");
+    AddStudentIfMissing("Elif Yılmaz", "elif@mail.com");
+    AddStudentIfMissing("Can Öztürk", "can@mail.com");
+    AddStudentIfMissing("Zeynep Arslan", "zeynep@mail.com");
+    AddStudentIfMissing("Burak Şahin", "burak@mail.com");
+    AddStudentIfMissing("Selin Aydın", "selin@mail.com");
+    AddStudentIfMissing("Emre Çelik", "emre@mail.com");
+    AddStudentIfMissing("Deniz Koç", "deniz@mail.com");
+    AddStudentIfMissing("Merve Aksoy", "merve@mail.com");
 
     void AddCourseIfMissing(string name, string category, string level, string duration)
     {
@@ -123,6 +153,8 @@ using (var scope = app.Services.CreateScope())
     AddCourseIfMissing("Python Programlama", "Yazılım", "Orta", "10 Hafta");
     AddCourseIfMissing("İngilizce Konuşma", "Yabancı Dil", "Başlangıç", "12 Hafta");
     AddCourseIfMissing("Matematik Temelleri", "Matematik", "İleri", "6 Hafta");
+    AddCourseIfMissing("Grafik Tasarım Atölyesi", "Sanat ve Tasarım", "Orta", "7 Hafta");
+    AddCourseIfMissing("Veri Bilimine Giriş", "Yazılım", "İleri", "9 Hafta");
 
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
@@ -134,6 +166,14 @@ using (var scope = app.Services.CreateScope())
     if (!roleManager.RoleExistsAsync("User").GetAwaiter().GetResult())
     {
         roleManager.CreateAsync(new IdentityRole("User")).GetAwaiter().GetResult();
+    }
+
+    var oldIdentityUser = userManager.FindByEmailAsync("irem@gmail").GetAwaiter().GetResult();
+    var newIdentityUser = userManager.FindByEmailAsync("irem@gmail.com").GetAwaiter().GetResult();
+    if (oldIdentityUser != null && newIdentityUser == null)
+    {
+        userManager.SetEmailAsync(oldIdentityUser, "irem@gmail.com").GetAwaiter().GetResult();
+        userManager.SetUserNameAsync(oldIdentityUser, "irem@gmail.com").GetAwaiter().GetResult();
     }
 
     foreach (var portalUser in db.PortalUsers.ToList())
@@ -152,6 +192,11 @@ using (var scope = app.Services.CreateScope())
                 continue;
             }
         }
+        else if (identityUser.FullName != portalUser.Name)
+        {
+            identityUser.FullName = portalUser.Name;
+            userManager.UpdateAsync(identityUser).GetAwaiter().GetResult();
+        }
 
         var identityRole = portalUser.Role == "admin" ? "Admin" : "User";
         if (!userManager.IsInRoleAsync(identityUser, identityRole).GetAwaiter().GetResult())
@@ -160,7 +205,7 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
-    void EnrollIfMissing(string email, string courseName)
+    void EnrollIfMissing(string email, string courseName, string enrollDate, int progress)
     {
         var student = db.PortalUsers.FirstOrDefault(x => x.Email == email);
         var course = db.Courses.FirstOrDefault(x => x.Name == courseName);
@@ -169,21 +214,45 @@ using (var scope = app.Services.CreateScope())
             return;
         }
 
-        if (db.CourseEnrollments.FirstOrDefault(x => x.UserId == student.Id && x.CourseId == course.Id) == null)
+        var enrollment = db.CourseEnrollments.FirstOrDefault(x => x.UserId == student.Id && x.CourseId == course.Id);
+        if (enrollment == null)
         {
             db.CourseEnrollments.Add(new CourseEnrollment
             {
                 UserId = student.Id,
                 CourseId = course.Id,
-                EnrollDate = DateTime.Now.ToString("dd.MM.yyyy")
+                EnrollDate = enrollDate,
+                Progress = progress
             });
+            db.SaveChanges();
+        }
+        else if (enrollment.Progress == 0 && progress > 0)
+        {
+            enrollment.Progress = progress;
             db.SaveChanges();
         }
     }
 
-    EnrollIfMissing("ayse@mail.com", "Web Tasarım");
-    EnrollIfMissing("irem@gmail", "Python Programlama");
-    EnrollIfMissing("irem@gmail", "İngilizce Konuşma");
+    EnrollIfMissing("ayse@mail.com", "Web Tasarım", "03.11.2026", 100);
+    EnrollIfMissing("ayse@mail.com", "Python Programlama", "12.11.2026", 45);
+    EnrollIfMissing("irem@gmail.com", "Python Programlama", "05.11.2026", 70);
+    EnrollIfMissing("irem@gmail.com", "İngilizce Konuşma", "18.11.2026", 35);
+    EnrollIfMissing("irem@gmail.com", "Web Tasarım", "18.12.2026", 100);
+    EnrollIfMissing("mehmet@mail.com", "Python Programlama", "07.11.2026", 55);
+    EnrollIfMissing("mehmet@mail.com", "Matematik Temelleri", "21.11.2026", 20);
+    EnrollIfMissing("elif@mail.com", "İngilizce Konuşma", "04.11.2026", 80);
+    EnrollIfMissing("elif@mail.com", "Web Tasarım", "16.11.2026", 100);
+    EnrollIfMissing("can@mail.com", "Matematik Temelleri", "09.11.2026", 15);
+    EnrollIfMissing("zeynep@mail.com", "Web Tasarım", "02.11.2026", 60);
+    EnrollIfMissing("zeynep@mail.com", "Grafik Tasarım Atölyesi", "14.11.2026", 100);
+    EnrollIfMissing("burak@mail.com", "Veri Bilimine Giriş", "11.11.2026", 25);
+    EnrollIfMissing("selin@mail.com", "İngilizce Konuşma", "06.11.2026", 90);
+    EnrollIfMissing("selin@mail.com", "Grafik Tasarım Atölyesi", "19.11.2026", 40);
+    EnrollIfMissing("emre@mail.com", "Web Tasarım", "08.11.2026", 100);
+    EnrollIfMissing("emre@mail.com", "Matematik Temelleri", "20.11.2026", 30);
+    EnrollIfMissing("deniz@mail.com", "Python Programlama", "10.11.2026", 50);
+    EnrollIfMissing("deniz@mail.com", "Veri Bilimine Giriş", "22.11.2026", 10);
+    EnrollIfMissing("merve@mail.com", "Grafik Tasarım Atölyesi", "13.11.2026", 75);
 }
 
 if (!app.Environment.IsDevelopment())

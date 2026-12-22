@@ -15,7 +15,7 @@ namespace Internet_1.Repositories
 
         public List<CourseEnrollment> GetAll()
         {
-            return _db.CourseEnrollments.Include(x => x.User).Include(x => x.Course).ToList();
+            return _db.CourseEnrollments.Include(x => x.User).Include(x => x.Course).OrderBy(x => x.User!.Name).ThenBy(x => x.Course!.Name).ToList();
         }
 
         public List<CourseEnrollment> GetByUserId(int userId)
@@ -47,6 +47,11 @@ namespace Internet_1.Repositories
         public void Delete(CourseEnrollment enrollment)
         {
             _db.CourseEnrollments.Remove(enrollment);
+            _db.SaveChanges();
+        }
+
+        public void Save()
+        {
             _db.SaveChanges();
         }
     }

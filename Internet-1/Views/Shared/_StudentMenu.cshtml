@@ -1,0 +1,72 @@
+@{
+    var menu = ViewBag.menu as string ?? "";
+}
+<ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+    <a class="sidebar-brand d-flex align-items-center justify-content-center" href="/User/Index">
+        <div class="sidebar-brand-icon rotate-n-15">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div class="sidebar-brand-text mx-3">Öğrenci</div>
+    </a>
+    <hr class="sidebar-divider my-0">
+    <li class="nav-item @(menu == "dashboard" ? "active" : "")">
+        <a class="nav-link" href="/User/Index">
+            <i class="fas fa-fw fa-tachometer-alt"></i>
+            <span>Panelim</span>
+        </a>
+    </li>
+    <hr class="sidebar-divider">
+    <div class="sidebar-heading">Öğrenim</div>
+    <li class="nav-item @(menu == "learning" ? "active" : "")">
+        <a class="nav-link" href="/User/MyCourses">
+            <i class="fas fa-fw fa-book-reader"></i>
+            <span>Öğrenimim</span>
+        </a>
+    </li>
+    <li class="nav-item @(menu == "catalog" ? "active" : "")">
+        <a class="nav-link" href="/User/Catalog">
+            <i class="fas fa-fw fa-book"></i>
+            <span>Kurs Kataloğu</span>
+        </a>
+    </li>
+    <li class="nav-item @(menu == "progress" ? "active" : "")">
+        <a class="nav-link" href="/User/Progress">
+            <i class="fas fa-fw fa-chart-line"></i>
+            <span>İlerlemem</span>
+        </a>
+    </li>
+    <li class="nav-item @(menu == "certificates" ? "active" : "")">
+        <a class="nav-link" href="/User/Certificates">
+            <i class="fas fa-fw fa-certificate"></i>
+            <span>Sertifikalarım</span>
+        </a>
+    </li>
+    <hr class="sidebar-divider">
+    <div class="sidebar-heading">Hesap</div>
+    <li class="nav-item @(menu == "announcements" ? "active" : "")">
+        <a class="nav-link" href="/User/Announcements">
+            <i class="fas fa-fw fa-bullhorn"></i>
+            <span>Duyurular</span>
+        </a>
+    </li>
+    <li class="nav-item @(menu == "profile" ? "active" : "")">
+        <a class="nav-link" href="/User/Profile">
+            <i class="fas fa-fw fa-user"></i>
+            <span>Profilim</span>
+        </a>
+    </li>
+    <hr class="sidebar-divider">
+    <li class="nav-item">
+        <a class="nav-link" href="/Home/Index">
+            <i class="fas fa-fw fa-home"></i>
+            <span>Siteye Dön</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="/Home/Logout">
+            <i class="fas fa-fw fa-sign-out-alt"></i>
+            <span>Çıkış</span>
+        </a>
+    </li>
+    <hr class="sidebar-divider d-none d-md-block">
+</ul>

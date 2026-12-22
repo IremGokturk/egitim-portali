@@ -23,7 +23,11 @@ namespace Internet_1.Mappings
             item.StudentName = enrollment.User == null ? "" : enrollment.User.Name;
             item.StudentEmail = enrollment.User == null ? "" : enrollment.User.Email;
             item.CourseName = enrollment.Course == null ? "" : enrollment.Course.Name;
+            item.Category = enrollment.Course == null ? "" : enrollment.Course.Category;
+            item.Level = enrollment.Course == null ? "" : enrollment.Course.Level;
+            item.Duration = enrollment.Course == null ? "" : enrollment.Course.Duration;
             item.EnrollDate = enrollment.EnrollDate;
+            item.Progress = enrollment.Progress;
             return item;
         }
     }

@@ -1,0 +1,101 @@
+@{
+    Layout = null;
+    ViewBag.menu = "catalog";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Kurs Kataloğu</title>
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet">
+    <style>
+        .sidebar .nav-item .nav-link,
+        .sidebar .nav-item .nav-link span,
+        .sidebar .nav-item .nav-link i {
+            color: #fff !important;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body id="page-top">
+    <div id="wrapper">
+        @await Html.PartialAsync("_StudentMenu")
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item d-flex align-items-center">
+                            <a class="btn btn-danger btn-sm" href="/Home/Logout">Çıkış</a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="container-fluid">
+                    <h1 class="h3 mb-2 text-gray-800">Kurs Kataloğu</h1>
+                    <p class="mb-3">Kurs ara, detayına bak ve yalnızca kendi hesabına kayıt ol.</p>
+                    <input type="text" id="courseSearch" class="form-control mb-4" placeholder="Kurs adı yaz...">
+                    <div class="row" id="courseCards">
+                        @foreach (CourseListViewModel item in ViewBag.courseList)
+                        {
+                            <div class="col-xl-4 col-md-6 mb-4">
+                                <div class="card shadow h-100">
+                                    <div class="card-header py-3 d-flex justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">@item.Name</h6>
+                                        <span class="badge badge-info">@item.Level</span>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="mb-1"><strong>Kategori:</strong> @item.Category</p>
+                                        <p class="mb-3"><strong>Süre:</strong> @item.Duration</p>
+                                        <a href="/User/CourseDetail/@item.Id" class="btn btn-outline-primary btn-sm">Detay</a>
+                                        @if (item.IsEnrolled)
+                                        {
+                                            <span class="badge badge-success">Kayıtlısın</span>
+                                        }
+                                        else
+                                        {
+                                            <form method="post" action="/User/Enroll" class="d-inline">
+                                                <input type="hidden" name="courseId" value="@item.Id" />
+                                                <button type="submit" class="btn btn-primary btn-sm">Kayıt Ol</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/vendor/jquery/jquery.min.js"></script>
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/js/sb-admin-2.min.js"></script>
+    <script>
+        $("#courseSearch").on("input", function () {
+            $.getJSON("/User/SearchCatalog", { text: $(this).val() }, function (rows) {
+                var html = "";
+                for (var i = 0; i < rows.length; i++) {
+                    var item = rows[i];
+                    html += "<div class=\"col-xl-4 col-md-6 mb-4\"><div class=\"card shadow h-100\">";
+                    html += "<div class=\"card-header py-3 d-flex justify-content-between\"><h6 class=\"m-0 font-weight-bold text-primary\">" + item.name + "</h6>";
+                    html += "<span class=\"badge badge-info\">" + item.level + "</span></div><div class=\"card-body\">";
+                    html += "<p class=\"mb-1\"><strong>Kategori:</strong> " + item.category + "</p>";
+                    html += "<p class=\"mb-3\"><strong>Süre:</strong> " + item.duration + "</p>";
+                    html += "<a href=\"/User/CourseDetail/" + item.id + "\" class=\"btn btn-outline-primary btn-sm\">Detay</a> ";
+                    if (item.isEnrolled) {
+                        html += "<span class=\"badge badge-success\">Kayıtlısın</span>";
+                    } else {
+                        html += "<form method=\"post\" action=\"/User/Enroll\" class=\"d-inline\"><input type=\"hidden\" name=\"courseId\" value=\"" + item.id + "\" />";
+                        html += "<button type=\"submit\" class=\"btn btn-primary btn-sm\">Kayıt Ol</button></form>";
+                    }
+                    html += "</div></div></div>";
+                }
+                $("#courseCards").html(html);
+            });
+        });
+    </script>
+</body>
+</html>
