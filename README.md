@@ -4,6 +4,9 @@ Eğitim Portalı, öğrencilerin kurslara kayıt olabildiği, kendi eğitimlerin
 
 Sistem iki ayrı arayüz sunar. Genel tarafta ziyaretçi kursları ve duyuruları inceleyebilir, üye olabilir ve giriş yapabilir. Giriş yapan öğrenci yalnızca kendi kayıtlı olduğu kursları görür. Yönetici paneli ise kurs, duyuru, kullanıcı, rol ve kurs kayıtlarının kontrol edildiği bölümdür.
 
+## Proje Tanıtım Videosu
+https://www.youtube.com/watch?v=jwtBI5Xlobg
+
 ## Kullanılan Teknolojiler
 
 - ASP.NET Core MVC (.NET 7)
